@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Animated Friendship Celebration with Password</title>
+<style>
+  body, html {
+    margin: 0; padding: 0; height: 100%;
+    font-family: 'Comic Sans MS', cursive, sans-serif;
+    background: #ffe6f0;
+  }
+  /* Password page styling */
+  #passwordPage {
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #ffe6f0;
+    position: fixed;
+    width: 100%;
+    top: 0; left: 0;
+    z-index: 1000;
+  }
+  #passwordContainer {
+    background: white;
+    border-radius: 20px;
+    padding: 30px 40px;
+    box-shadow: 0 10px 30px rgba(179, 56, 129, 0.3);
+    text-align: center;
+    max-width: 320px;
+    width: 90vw;
+  }
+  #passwordContainer h2 {
+    margin-bottom: 15px;
+    color: #b33881;
+  }
+  #passwordInput {
+    width: 100%;
+    padding: 12px;
+    font-size: 1.1rem;
+    border: 2px solid #b33881;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    outline: none;
+    transition: border-color 0.3s;
+  }
+  #passwordInput:focus {
+    border-color: #e85db2;
+  }
+  #submitBtn {
+    background-color: #b33881;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 12px 25px;
+    font-size: 1.1rem;
+    cursor: pointer;
+    box-shadow: 0 5px 15px rgba(179, 56, 129, 0.6);
+    transition: background-color 0.3s ease;
+  }
+  #submitBtn:hover {
+    background-color: #e85db2;
+  }
+  #errorMessage {
+    color: #e20b3c;
+    font-weight: 600;
+    margin-bottom: 10px;
+    height: 20px;
+  }
+
+  /* Main content - hidden initially */
+  #mainContent {
+    display: none;
+    min-height: 100vh;
+    padding: 40px 20px 60px;
+    color: #3d0853;
+    background: transparent; /* Keep transparent for animation visibility */
+    text-align: center;
+    flex-direction: column;
+    font-family: 'Comic Sans MS', cursive, sans-serif;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Heading container and animations */
+  #heading {
+    font-size: 3rem;
+    font-weight: bold;
+    margin-bottom: 15px;
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+  }
+  #heading span {
+    opacity: 0;
+    display: inline-block;
+    transform: translateY(-200%);
+    animation-fill-mode: forwards;
+  }
+  @keyframes letterDrop {
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  #caption {
+    font-size: 1.4rem;
+    font-style: italic;
+    color: #7a3a75;
+    margin-bottom: 40px;
+    opacity: 0;
+    transform: translateY(50%);
+    animation-fill-mode: forwards;
+  }
+  @keyframes captionFlyUp {
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Photo reel styling */
+  .photo-reel {
+    display: flex;
+    justify-content: center;
+    gap: 25px;
+    margin: 0 0 40px;
+    flex-wrap: wrap;
+  }
+  .photo-reel img {
+    width: 160px;
+    height: 160px;
+    object-fit: cover;
+    border-radius: 16px;
+    box-shadow: 0 4px 15px rgba(60, 24, 78, 0.2);
+    opacity: 0;
+    transform: translateY(200%);
+    animation-fill-mode: forwards;
+  }
+  @keyframes photoFlyUp {
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Button container and buttons */
+  .btn-container {
+    margin-top: 20px;
+    opacity: 0;
+    scale: 0.5;
+    transition: opacity 0.6s ease, scale 0.6s ease;
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+  }
+  .btn-container.visible {
+    opacity: 1;
+    scale: 1;
+  }
+  button {
+    background-color: #b33881;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 12px 24px;
+    font-size: 1.1rem;
+    cursor: pointer;
+    box-shadow: 0 5px 15px rgba(179, 56, 129, 0.6);
+    transition: background-color 0.3s ease;
+    outline: none;
+  }
+  button:hover {
+    background-color: #e85db2;
+  }
+
+  /* Special message */
+  #specialMessage {
+    max-width: 600px;
+    margin: 25px auto 0;
+    background-color: #ffd6e9;
+    padding: 20px 25px;
+    border-radius: 15px;
+    font-size: 1.25rem;
+    color: #6a0b4e;
+    display: none;
+    box-shadow: 0 6px 14px rgba(106, 11, 78, 0.3);
+    white-space: pre-wrap;
+    min-height: 70px;
+  }
+
+  /* Promise section */
+  #promiseSection {
+    max-width: 700px;
+    margin: 40px auto 0;
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: #9c1d6e;
+    min-height: 70px;
+    padding: 10px 20px;
+    border: 2px solid #9c1d6e;
+    border-radius: 15px;
+    background-color: #ffe4f0;
+    box-shadow: 0 3px 12px rgba(156, 29, 110, 0.3);
+    white-space: pre-wrap;
+  }
+
+  /* Background bubbles and hearts */
+  .bubble, .heart {
+    position: fixed;
+    bottom: -100px;
+    opacity: 0.7;
+    animation-timing-function: linear;
+    pointer-events: none;
+    z-index: 0;
+  }
+  @keyframes riseFade {
+    0% {
+      transform: translateY(0) scale(1);
+      opacity: 0.7;
+    }
+    100% {
+      transform: translateY(-110vh) scale(0.5);
+      opacity: 0;
+    }
+  }
+  .bubble {
+    background: rgba(255, 182, 193, 0.8);
+    border-radius: 50%;
+    box-shadow: 0 0 8px rgba(255, 182, 193, 0.7);
+    animation-name: riseFade;
+  }
+  .heart {
+    width: 30px;
+    height: 27px;
+    background-color: rgba(179, 56, 129, 0.8);
+    box-shadow: 0 0 8px rgba(179, 56, 129, 0.6);
+    transform-origin: center;
+    clip-path: polygon(
+      50% 0%, 61% 19%, 82% 19%, 92% 34%, 92% 54%, 75% 77%, 50% 100%, 25% 77%, 8% 54%, 8% 34%, 18% 19%, 39% 19%
+    );
+    animation-name: riseFade;
+  }
+
+  /* Footer */
+  footer {
+    margin-top: auto;
+    background-color: #b33881;
+    color: white;
+    padding: 15px 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    box-shadow: 0 -3px 8px rgba(179, 56, 129, 0.6);
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Audio prompt message */
+  #audioPrompt {
+    margin-top: 15px;
+    color: #b33881;
+    font-weight: 600;
+    font-size: 1rem;
+  }
+</style>
+</head>
+<body>
+
+<!-- Password Page -->
+<div id="passwordPage">
+  <div id="passwordContainer">
+    <h2>Enter Password to Continue</h2>
+    <div id="errorMessage"></div>
+    <input type="password" id="passwordInput" placeholder="Password" autocomplete="off" />
+    <button id="submitBtn">Submit</button>
+  </div>
+</div>
+
+<!-- Main Content -->
+<div id="mainContent">
+  <div id="heading"></div>
+  <div id="caption">Every day is special to cherish our friendship</div>
+  <div class="photo-reel">
+    <img src="photo 1.jpg" alt="Photo 1" />
+    <img src="photo 2.jpg" alt="Photo 2" />
+    <img src="photo 3.jpg" alt="Photo 3" />
+    <img src="photo 4.jpg" alt="Photo 4" />
+    <img src="photo 5.jpg" alt="Photo 5" />
+    <img src="photo 6.jpg" alt="Photo 6" />
+    <img src="photo 7.jpg" alt="Photo 7" />
+  </div>
+  <div id="promiseSection"></div>
+  <div class="btn-container" id="buttons">
+    <button onclick="toggleSpecialMessage()" type="button">💌 Special Message</button>
+    <button onclick="toggleMusic()" type="button" id="musicBtn">🎵 Play Music</button>
+  </div><br><br>
+  <div id="specialMessage"></div><br><br>
+  <div id="audioPrompt" style="display:none;">Click the music button to enable sound</div>
+  <audio id="bgMusic" loop autoplay muted>
+    <source src="music.mp3" type="audio/mpeg" />
+    Your browser does not support the audio element.
+  </audio>
+  <footer>
+   <div style="font-weight:700">
+          <a href="https://www.instagram.com/wishify.me/">
+            <img src="logo.png" alt="Wishify Logo" style="width:64px; height:64px; border-radius:14px;">
+        </div>
+      </a>
+      Made with ❤️ — Open the page on a phone for a sweeter feel.
+  </footer>
+</div>
+
+<script>
+const correctPassword = "jaspreet@123";
+const passwordPage = document.getElementById('passwordPage');
+const passwordInput = document.getElementById('passwordInput');
+const submitBtn = document.getElementById('submitBtn');
+const errorMessage = document.getElementById('errorMessage');
+const mainContent = document.getElementById('mainContent');
+const music = document.getElementById('bgMusic');
+const musicBtn = document.getElementById('musicBtn');
+const audioPrompt = document.getElementById('audioPrompt');
+
+submitBtn.addEventListener('click', checkPassword);
+passwordInput.addEventListener("keyup", function(event){
+  if(event.key === "Enter"){
+    checkPassword();
+  }
+});
+
+function checkPassword() {
+  const value = passwordInput.value;
+  if(value === correctPassword){
+    passwordPage.style.display = 'none';
+    mainContent.style.display = 'flex';
+    startAnimations();
+  } else {
+    errorMessage.textContent = "Incorrect password. Please try again.";
+    passwordInput.value = '';
+    passwordInput.focus();
+  }
+}
+
+function startAnimations() {
+  const headingText = "Forever Best Friends";
+  const headingContainer = document.getElementById('heading');
+  const caption = document.getElementById('caption');
+  const photos = document.querySelectorAll('.photo-reel img');
+  const buttons = document.getElementById('buttons');
+  const messageDiv = document.getElementById('specialMessage');
+  const promiseSection = document.getElementById('promiseSection');
+
+  // Heading letter drop
+  headingText.split('').forEach((char, index) => {
+    const span = document.createElement('span');
+    span.textContent = char;
+    span.style.animation = `letterDrop 0.5s ease forwards`;
+    span.style.animationDelay = `${index * 0.15}s`;
+    headingContainer.appendChild(span);
+  });
+
+  const totalHeadingTime = headingText.length * 150 + 500; // ms
+
+  // Animate caption
+  function animateCaption() {
+    caption.style.animation = 'captionFlyUp 1s ease forwards';
+  }
+
+  // Animate photos
+  function animatePhotos() {
+    photos.forEach((photo, i) => {
+      setTimeout(() => {
+        photo.style.animation = `photoFlyUp 0.6s ease forwards`;
+        photo.style.animationDelay = '0s';
+      }, i * 400);
+    });
+  }
+
+  // Type text letter-by-letter
+  function typeTextLetterByLetter(element, text, delay, callback) {
+    element.textContent = "";
+    let i = 0;
+    function type() {
+      if(i < text.length){
+        element.textContent += text.charAt(i);
+        i++;
+        setTimeout(type, delay);
+      } else if(callback) {
+        callback();
+      }
+    }
+    type();
+  }
+
+  setTimeout(() => {
+    animateCaption();
+  }, totalHeadingTime);
+
+  setTimeout(() => {
+    animatePhotos();
+  }, totalHeadingTime + 1000);
+
+  const promiseText = "I promise to cherish, laugh, and support you no matter where life takes us.";
+
+  setTimeout(() => {
+    typeTextLetterByLetter(promiseSection, promiseText, 80);
+  }, totalHeadingTime + 1000 + photos.length * 400);
+
+  setTimeout(() => {
+    buttons.classList.add('visible');
+  }, totalHeadingTime + 1000 + photos.length * 400 + promiseText.length * 80);
+
+  // Special message content
+  const specialMessageText = "A token of love for always showing up for me❤️ To Jaspreet, thank you for filling my life with joy, laughter, and endless support. Here's to many more memories together!";
+
+  let specialMessageVisible = false;
+
+  window.toggleSpecialMessage = function toggleSpecialMessage() {
+    if(specialMessageVisible){
+      messageDiv.style.display = 'none';
+      specialMessageVisible = false;
+      messageDiv.textContent = "";
+    } else {
+      messageDiv.style.display = 'block';
+      typeTextLetterByLetter(messageDiv, specialMessageText, 50);
+      specialMessageVisible = true;
+    }
+  };
+
+  // Music play/pause toggle with mute control and prompt message
+  window.toggleMusic = function toggleMusic() {
+    if(music.paused || music.muted){
+      music.muted = false;
+      music.play().catch(() => {});
+      audioPrompt.style.display = 'none';
+      musicBtn.textContent = '🔈 Pause Music';
+    } else {
+      music.pause();
+      music.muted = true;
+      musicBtn.textContent = '🎵 Play Music';
+      audioPrompt.style.display = 'block';
+    }
+  };
+
+  // Start muted and autoplay music
+  music.muted = true;
+  music.play().catch(() => {});
+
+  // Show prompt text initially to encourage user to unmute
+  audioPrompt.style.display = 'block';
+
+  // Bubble & heart animations in background
+  function createBubble() {
+    const bubble = document.createElement('div');
+    bubble.classList.add('bubble');
+    const size = Math.random() * 30 + 15 + 'px';
+    bubble.style.width = size;
+    bubble.style.height = size;
+    bubble.style.left = Math.random() * 100 + 'vw';
+    bubble.style.animationDuration = (5 + Math.random() * 5) + 's';
+    bubble.style.backgroundColor = `rgba(255, 182, 193, ${Math.random() * 0.5 + 0.3})`;
+    document.body.appendChild(bubble);
+    setTimeout(() => bubble.remove(), 10000);
+  }
+
+  function createHeart() {
+    const heart = document.createElement('div');
+    heart.classList.add('heart');
+    const size = Math.random() * 25 + 10 + 'px';
+    heart.style.width = size;
+    heart.style.height = (parseFloat(size) * 0.9) + 'px';
+    heart.style.left = Math.random() * 100 + 'vw';
+    heart.style.animationDuration = (6 + Math.random() * 4) + 's';
+    heart.style.backgroundColor = `rgba(179, 56, 129, ${Math.random() * 0.5 + 0.3})`;
+    document.body.appendChild(heart);
+    setTimeout(() => heart.remove(), 10000);
+  }
+
+  setInterval(() => {
+    createBubble();
+  }, 250);
+
+  setInterval(() => {
+    createHeart();
+  }, 350);
+}
+</script>
+
+</body>
+</html>
